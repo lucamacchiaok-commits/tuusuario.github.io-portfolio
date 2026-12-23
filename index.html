@@ -1,848 +1,405 @@
-<!doctype html> 
+<!doctype html>
 <html lang="es">
 <head>
-<!-- VERSION: ESPACIADO-2012 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Luca Macchia — Editor de Video</title>
-<meta name="description" content="Editor de video profesional. Contenido vertical (Reels/Shorts) y horizontal (YouTube). Edición cinematográfica enfocada en retención." />
-
+<meta name="description" content="Editor de video y motion graphics. Reels, YouTube y videos de venta, con edición enfocada en retención." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-  :root{
-    --bg:#f4f3ef;
-    --surface:#ffffff;
-    --ink:#0d0d0c;
-    --ink-soft:#5a5954;
-    --line:rgba(13,13,12,.10);
-    --line-soft:rgba(13,13,12,.06);
-    --accent:#e8552a;
-    --accent-ink:#ffffff;
-    --radius:22px;
-    --radius-sm:14px;
-    --w:1180px;
-    --ease:cubic-bezier(.22,1,.36,1);
-  }
+:root{
+  --bg:#f4f3ef; --surface:#fff; --ink:#0d0d0c; --soft:#5a5954;
+  --line:rgba(13,13,12,.10); --accent:#e8552a; --accent-text:#c2410f;
+  --w:1180px; --ease:cubic-bezier(.22,1,.36,1);
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:100px}
+body{font-family:"Manrope",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img,video{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:var(--w);margin:0 auto;padding-left:26px;padding-right:26px}
 
-  *{ box-sizing:border-box; margin:0; padding:0; }
-  html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
-  body{
-    font-family:"Manrope", system-ui, sans-serif;
-    color:var(--ink);
-    background:var(--bg);
-    line-height:1.6;
-    overflow-x:hidden;
-    -webkit-font-smoothing:antialiased;
-  }
-  body::before{
-    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
-    background:
-      radial-gradient(900px 500px at 12% -5%, rgba(232,85,42,.06), transparent 60%),
-      radial-gradient(700px 600px at 100% 0%, rgba(13,13,12,.04), transparent 55%);
-  }
-  a{ color:inherit; text-decoration:none; }
-  img{ max-width:100%; display:block; }
-  .wrap{ max-width:var(--w); margin:0 auto; padding:0 26px; position:relative; z-index:1; }
+/* fondo: cuadrícula y manchas naranjas que se mueven despacio */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(13,13,12,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(13,13,12,.045) 1px,transparent 1px);background-size:56px 56px}
+.bg i{position:absolute;border-radius:50%;width:62vmax;height:62vmax;background:radial-gradient(circle,rgba(232,85,42,.30),transparent 62%);animation:drift 26s ease-in-out infinite alternate}
+.bg i:nth-child(1){left:-26vmax;top:-22vmax}
+.bg i:nth-child(2){right:-28vmax;bottom:-28vmax;animation-duration:34s;animation-direction:alternate-reverse}
+@keyframes drift{to{transform:translate(9vmax,7vmax) scale(1.12)}}
 
-  h1,h2,h3,.display{ font-family:"Bricolage Grotesque", system-ui, sans-serif; font-weight:700; letter-spacing:-.02em; line-height:1.04; }
+/* menú */
+.nav{position:fixed;top:20px;left:0;right:0;z-index:60;padding:0 20px}
+.nav-in{max-width:1000px;margin:0 auto;padding:10px 12px 10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(255,255,255,.78);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:100px;box-shadow:0 8px 30px rgba(13,13,12,.07)}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.03em;white-space:nowrap}
+.brand span{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:15px}
+.links{display:flex;gap:2px;margin-left:auto}
+.links a{font-size:14px;font-weight:600;color:var(--soft);padding:9px 14px;border-radius:100px;transition:.2s}
+.links a:hover{color:var(--ink);background:rgba(13,13,12,.06)}
+.cta{background:var(--ink);color:#fff;padding:11px 20px;border-radius:100px;font-weight:700;font-size:14px;white-space:nowrap;transition:.25s var(--ease)}
+.cta:hover{background:var(--accent-text)}
+.burger{display:none;background:none;border:0;cursor:pointer;padding:10px}
+.burger span{display:block;width:22px;height:2px;background:var(--ink);margin:5px 0;border-radius:2px}
 
-  /* ---------- NAV ---------- */
-  .nav{ position:sticky; top:0; z-index:60; padding:16px 0; transition:padding .3s var(--ease); }
-  .nav.scrolled{ padding:10px 0; }
-  .nav-inner{
-    max-width:var(--w); margin:0 auto; padding:12px 16px 12px 22px;
-    display:flex; align-items:center; justify-content:space-between; gap:18px;
-    background:rgba(255,255,255,.7); backdrop-filter:blur(18px) saturate(1.4);
-    border:1px solid var(--line-soft); border-radius:100px;
-    box-shadow:0 8px 30px rgba(13,13,12,.05);
-  }
-  .brand{ display:flex; align-items:center; gap:11px; font-family:"Bricolage Grotesque"; font-weight:800; font-size:18px; letter-spacing:-.03em; }
-  .brand .mk{ width:30px; height:30px; border-radius:9px; background:var(--ink); color:#fff; display:grid; place-items:center; font-size:15px; font-weight:800; }
-  .nav-links{ display:flex; gap:6px; align-items:center; }
-  .nav-links a{ font-size:14px; font-weight:600; color:var(--ink-soft); padding:9px 15px; border-radius:100px; transition:.2s var(--ease); }
-  .nav-links a:hover{ color:var(--ink); background:rgba(13,13,12,.05); }
-  .nav-cta{ background:var(--ink); color:#fff; padding:11px 20px; border-radius:100px; font-weight:700; font-size:14px; transition:.25s var(--ease); white-space:nowrap; }
-  .nav-cta:hover{ transform:translateY(-2px); box-shadow:0 12px 24px rgba(13,13,12,.22); }
-  .burger{ display:none; background:none; border:none; cursor:pointer; padding:8px; }
-  .burger span{ display:block; width:22px; height:2px; background:var(--ink); margin:5px 0; border-radius:2px; transition:.3s; }
+/* portada */
+.hero{position:relative;min-height:max(100svh,720px);max-width:1560px;margin:0 auto;display:grid;place-items:center;padding:120px 20px 80px;text-align:center;overflow:clip}
+.hero-c{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.kicker{font-size:14px;font-weight:600;color:var(--soft);background:var(--surface);border:1px solid var(--line);padding:8px 18px;border-radius:100px;margin-bottom:24px}
+.hero h1{font-weight:800;font-size:clamp(4.4rem,11.6vw,10.4rem);line-height:.88;letter-spacing:-.035em}
+.hero h1 span{display:block}
+.hero h1 .b{color:var(--accent)}
+.hero h1 i{display:inline-block;font-style:normal}
+.js .hero h1 i{animation:up .8s var(--ease) both;animation-delay:calc(var(--n)*45ms)}
+@keyframes up{from{opacity:0;transform:translateY(.35em) rotate(6deg)}}
+.hero p{margin-top:30px;font-size:clamp(1.05rem,1.5vw,1.25rem);color:var(--soft);max-width:36ch;text-wrap:balance}
+.hero p b{color:var(--ink);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;justify-content:center}
+.btn{display:inline-flex;align-items:center;font-weight:700;font-size:15px;padding:15px 28px;border-radius:100px;transition:.28s var(--ease);border:1px solid var(--line);background:var(--surface)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(13,13,12,.14)}
+.btn.p{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.o{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.app{position:absolute;z-index:3;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px;background:var(--ink);color:#fff;box-shadow:0 14px 30px rgba(13,13,12,.25);animation:float 6s ease-in-out infinite alternate}
+.app.ae{left:-70px;top:40%;--r:-9deg}
+.app.pr{right:-30px;top:22%;--r:9deg;background:var(--accent);color:var(--ink);animation-delay:-3s}
+.clip{position:absolute;z-index:1;border-radius:26px;overflow:hidden;background:var(--ink);box-shadow:0 30px 60px rgba(13,13,12,.28);transform:rotate(var(--r));animation:float 8s ease-in-out infinite alternate}
+.clip video{width:100%;height:100%;object-fit:cover}
+.clip.a{width:clamp(170px,17vw,264px);aspect-ratio:3/4;left:3%;top:104px;--r:-9deg}
+.clip.b{width:clamp(210px,22vw,340px);aspect-ratio:4/3;left:6%;bottom:60px;--r:7deg;animation-delay:-3s}
+.clip.c{width:clamp(170px,17vw,264px);aspect-ratio:3/4;right:3%;top:100px;--r:8deg;animation-delay:-5s}
+.clip.d{width:clamp(160px,16vw,246px);aspect-ratio:3/4;right:10%;bottom:36px;--r:-7deg;animation-delay:-2s}
+@keyframes float{from{transform:translateY(-7px) rotate(var(--r))}to{transform:translateY(9px) rotate(calc(var(--r) + 1.5deg))}}
 
-  /* ---------- HERO ---------- */
-  .hero{ padding:130px 0 110px; display:flex; flex-direction:column; align-items:center; text-align:center; }
-  .kicker{
-    display:inline-flex; align-items:center; gap:9px; font-size:13px; font-weight:600;
-    color:var(--ink-soft); background:var(--surface); border:1px solid var(--line);
-    padding:8px 16px; border-radius:100px; margin-bottom:30px;
-  }
-  .kicker .pulse{ width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px rgba(232,85,42,.16); }
-  .hero h1{ font-size:clamp(2.4rem, 6.4vw, 5.4rem); max-width:none; margin:0 auto; line-height:1.12; }
-  .hero h1 .alt{ font-style:normal; color:var(--accent); position:relative; }
-  .hero p{ margin:38px auto 0; line-height:1.7; font-size:clamp(1.05rem,1.6vw,1.28rem); color:var(--ink-soft); max-width:48ch; }
-  .hero-cta{ display:flex; flex-wrap:wrap; gap:16px; margin-top:52px; justify-content:center; }
-  .btn{
-    display:inline-flex; align-items:center; gap:10px; font-weight:700; font-size:15px;
-    padding:15px 26px; border-radius:100px; cursor:pointer; transition:.28s var(--ease);
-    border:1px solid var(--line);
-  }
-  .btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
-  .btn.primary:hover{ transform:translateY(-3px); box-shadow:0 16px 34px rgba(232,85,42,.32); }
-  .btn.ghost{ background:var(--surface); color:var(--ink); }
-  .btn.ghost:hover{ transform:translateY(-3px); box-shadow:0 14px 28px rgba(13,13,12,.10); }
-  .btn .arr{ transition:transform .28s var(--ease); }
-  .btn:hover .arr{ transform:translate(3px,-3px); }
+section{position:relative;padding-top:90px;padding-bottom:90px}
+.head{text-align:center;margin-bottom:52px}
+.head h2{font-weight:800;font-size:clamp(2.5rem,6vw,4.6rem);letter-spacing:-.03em}
+.head p{color:var(--soft);font-size:1.06rem;margin:16px auto 0;max-width:46ch}
 
-  /* ---------- SECTION SHELL ---------- */
-  section{ position:relative; }
-  section.wrap{ padding-top:65px; padding-bottom:65px; }
-  .sec-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:78px; flex-wrap:wrap; }
-  .sec-tag{ font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin-bottom:22px; }
-  .sec-head h2{ font-size:clamp(2rem,4vw,3.1rem); line-height:1.15; }
-  .sec-head p{ color:var(--ink-soft); font-size:1.02rem; max-width:42ch; }
+/* clientes: cinta */
+.clientes{padding-top:70px;padding-bottom:50px}
+.clientes h2{font-size:clamp(1.9rem,3.6vw,2.8rem)}
+.clientes .head{margin-bottom:34px}
+.tape{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.track{display:flex;width:max-content;animation:tape 46s linear infinite}
+.tape:hover .track{animation-play-state:paused}
+.track ul{display:flex;list-style:none;gap:18px;padding:8px 9px}
+.track li{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:100px;padding:10px 30px 10px 10px;white-space:nowrap}
+.track img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.track b{display:block;font-family:var(--display);line-height:1.25}
+.track small{font-size:.86rem;color:var(--soft)}
+@keyframes tape{to{transform:translateX(-25%)}}
 
-  /* ---------- CLIENTES ---------- */
-  .clients{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-  .client{
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-    padding:26px; display:flex; align-items:center; gap:18px; transition:.3s var(--ease);
-  }
-  .client:hover{ transform:translateY(-6px) scale(1.02); box-shadow:0 24px 48px rgba(13,13,12,.10); border-color:rgba(13,13,12,.18); }
-  .client img{ width:60px; height:60px; border-radius:50%; object-fit:cover; }
-  .client .meta b{ font-family:"Bricolage Grotesque"; font-size:1.05rem; display:block; }
-  .client .meta span{ font-size:.86rem; color:var(--ink-soft); }
-  .client .badge{ margin-left:auto; font-size:.74rem; font-weight:700; color:#16834a; background:rgba(22,131,74,.10); padding:6px 11px; border-radius:100px; white-space:nowrap; }
+/* trabajos */
+.sub{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:700;margin:0 0 24px}
+.grid-v{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin-bottom:84px}
+.grid-v .vid{width:calc((100% - 66px)/4)}
+.grid-h{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.vid{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:9px;transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.vid:hover{transform:translateY(-6px);box-shadow:0 28px 56px rgba(13,13,12,.16)}
+.frame{position:relative;border-radius:18px;overflow:hidden;background:var(--ink);isolation:isolate}
+.grid-v .frame{aspect-ratio:9/16}
+.grid-h .frame{aspect-ratio:16/9}
+.frame img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+.vid:hover .frame img{transform:scale(1.05)}
+.frame iframe,.frame video{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3;background:#000;object-fit:contain}
+.play{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:pointer;z-index:2;display:grid;place-items:center}
+.play:focus-visible{outline-offset:-6px;border-radius:18px}
+.play span{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:.3s var(--ease)}
+.play svg{width:24px;height:24px;margin-left:4px;fill:var(--ink)}
+.vid:hover .play span{background:var(--accent);transform:scale(1.1)}
+.close{position:absolute;top:10px;right:10px;z-index:4;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.65);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.cap{padding:15px 10px 9px}
+.cap b{font-family:var(--display);font-size:1.08rem;line-height:1.25;display:block;letter-spacing:-.01em}
+.cap span{display:block;font-size:.89rem;line-height:1.45;color:var(--soft);margin-top:4px}
 
-  /* ---------- SERVICIOS ---------- */
-  .services{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-  .service{
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-    padding:34px 30px; transition:.3s var(--ease);
-  }
-  .service:hover{ transform:translateY(-6px) scale(1.02); box-shadow:0 26px 52px rgba(13,13,12,.12); }
-  .service .ic{ width:54px; height:54px; border-radius:14px; background:var(--bg); display:grid; place-items:center; margin-bottom:22px; border:1px solid var(--line-soft); }
-  .service .ic img{ width:28px; height:28px; object-fit:contain; }
-  .service h3{ font-size:1.28rem; margin-bottom:12px; }
-  .service p{ color:var(--ink-soft); font-size:.96rem; }
+/* servicios */
+.serv{border-top:1px solid var(--ink)}
+.serv div{display:grid;grid-template-columns:1fr 1.1fr;gap:30px;align-items:center;padding:30px 4px;border-bottom:1px solid var(--line);transition:padding .4s var(--ease)}
+.serv div:hover{padding-left:18px}
+.serv h3{font-size:clamp(1.7rem,3.8vw,2.9rem);font-weight:700;transition:color .3s}
+.serv div:hover h3{color:var(--accent-text)}
+.serv p{color:var(--soft);max-width:48ch}
 
-  /* ---------- PORTFOLIO (CARRUSEL) ---------- */
-  .pf-block{ margin-bottom:110px; }
-  .pf-block:last-child{ margin-bottom:0; }
-  .pf-block-head{ display:flex; align-items:center; gap:16px; margin-bottom:56px; }
-  .pf-block-head .n{ font-family:"Bricolage Grotesque"; font-weight:800; font-size:1rem; color:var(--accent); border:1px solid var(--accent); width:38px; height:38px; border-radius:11px; display:grid; place-items:center; }
-  .pf-block-head h3{ font-size:clamp(1.5rem,3vw,2.1rem); }
-  .pf-block-head .ln{ flex:1; height:1px; background:var(--line); }
-  .pf-block-head .count{ font-family:"Bricolage Grotesque"; font-weight:800; font-size:1rem; color:var(--ink-soft); }
-  .pf-block-head .count b{ color:var(--ink); }
+/* testimonios */
+.tst{columns:3;column-gap:20px}
+.tst figure{break-inside:avoid;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 26px;margin-bottom:20px}
+.tst blockquote{font-size:1.04rem;line-height:1.6}
+.tst figcaption{display:flex;align-items:center;gap:13px;margin-top:22px}
+.tst img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.tst b{font-family:var(--display);display:block;line-height:1.3}
+.tst small{font-size:.84rem;color:var(--soft)}
 
-  .carousel{ position:relative; display:flex; align-items:center; gap:26px; }
+/* cierre */
+.end{background:var(--ink);color:#fff;border-radius:44px 44px 0 0;padding:120px 26px 34px;text-align:center;position:relative;overflow:hidden;margin-top:50px}
+.end::before{content:"";position:absolute;left:50%;top:-10%;width:1000px;height:760px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(232,85,42,.55),transparent)}
+.end>*{position:relative}
+.end h2{font-weight:800;font-size:clamp(3rem,9vw,7.6rem);letter-spacing:-.035em;line-height:.98}
+.end p{color:rgba(255,255,255,.82);margin:26px auto 0;max-width:42ch;font-size:1.08rem}
+.end .btn:not(.o){background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.24)}
+.mail{display:inline-block;margin-top:30px;font-weight:600;text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(255,255,255,.4)}
+.foot{max-width:var(--w);margin:100px auto 0;padding-top:26px;border-top:1px solid rgba(255,255,255,.16);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;font-size:.9rem;color:rgba(255,255,255,.72)}
+.foot div{display:flex;gap:22px}
+.foot a:hover{color:#fff}
 
-  /* dots verticales laterales (estilo Olletix) */
-  .vdots{ display:flex; flex-direction:column; gap:14px; align-items:center; flex-shrink:0; }
-  .vdot{ width:8px; height:8px; border-radius:50%; background:rgba(13,13,12,.18); border:none; cursor:pointer; padding:0; transition:.35s var(--ease); }
-  .vdot.active{ background:var(--ink); height:34px; border-radius:5px; }
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
 
-  .stage{
-    position:relative; flex:1; perspective:1500px; overflow:hidden;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .carousel.vertical .stage{ min-height:660px; }
-  .carousel.horizontal .stage{ min-height:480px; }
-
-  /* PARQUEADO A LA DERECHA (oculto, esperando) — no se ve en reposo */
-  .slide{
-    position:absolute; top:50%; left:50%;
-    transform:translate(-50%,-50%) translateX(62%) scale(.72) rotateY(-16deg);
-    opacity:0; pointer-events:none; z-index:0;
-    transition:transform .7s var(--ease), opacity .55s var(--ease);
-    will-change:transform, opacity;
-  }
-  .carousel.vertical .slide{ width:392px; }
-  .carousel.horizontal .slide{ width:min(880px, 96%); }
-
-  /* PARQUEADO A LA IZQUIERDA (oculto) */
-  .slide.is-left{
-    transform:translate(-50%,-50%) translateX(-62%) scale(.72) rotateY(16deg);
-    opacity:0; z-index:0;
-  }
-
-  /* ACTIVO: centrado, grande, nítido — emerge desde el costado creciendo */
-  .slide.is-active{
-    opacity:1; pointer-events:auto; z-index:5;
-    transform:translate(-50%,-50%) translateX(0) scale(1) rotateY(0);
-  }
-
-  .vid{
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-    overflow:hidden; cursor:pointer; transition:.32s var(--ease); width:100%;
-    box-shadow:0 30px 70px rgba(13,13,12,.16);
-  }
-  .vid .frame{ position:relative; background:#e8e6e0; overflow:hidden; }
-  .carousel.vertical .vid .frame{ aspect-ratio:9/16; }
-  .carousel.horizontal .vid .frame{ aspect-ratio:16/9; }
-  .vid .frame img{ width:100%; height:100%; object-fit:cover; transition:transform .6s var(--ease); }
-  .vid:hover .frame img{ transform:scale(1.04); }
-  .vid .frame::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 58%, rgba(0,0,0,.42)); }
-  .play{
-    position:absolute; inset:0; margin:auto; width:72px; height:72px; z-index:2;
-    background:rgba(255,255,255,.95); border-radius:50%; display:grid; place-items:center;
-    transition:.3s var(--ease); box-shadow:0 10px 30px rgba(0,0,0,.32);
-  }
-  .play svg{ width:26px; height:26px; fill:var(--ink); margin-left:4px; }
-  .vid:hover .play{ transform:scale(1.1); background:var(--accent); }
-  .vid:hover .play svg{ fill:#fff; }
-  .vid .cap{ padding:20px 24px; }
-  .vid .cap b{ font-family:"Bricolage Grotesque"; font-size:1.1rem; display:block; letter-spacing:-.01em; }
-  .vid .cap span{ font-size:.88rem; color:var(--ink-soft); }
-  .vid .frame .ph{ position:absolute; inset:0; display:grid; place-items:center; color:rgba(255,255,255,.55); font-size:.85rem; font-weight:600; text-align:center; padding:24px; }
-
-  /* flechas */
-  .nav-arrow{
-    position:absolute; top:50%; transform:translateY(-50%); z-index:20;
-    width:54px; height:54px; border-radius:50%; border:1px solid var(--line);
-    background:rgba(255,255,255,.94); backdrop-filter:blur(8px); cursor:pointer;
-    display:grid; place-items:center; transition:.26s var(--ease); box-shadow:0 10px 26px rgba(13,13,12,.12);
-  }
-  .nav-arrow:hover{ background:var(--ink); border-color:var(--ink); transform:translateY(-50%) scale(1.08); }
-  .nav-arrow svg{ width:20px; height:20px; stroke:var(--ink); stroke-width:2.4; fill:none; transition:.26s; }
-  .nav-arrow:hover svg{ stroke:#fff; }
-  .nav-arrow.prev{ left:-8px; }
-  .nav-arrow.next{ right:-8px; }
-
-  /* ---------- TESTIMONIOS ---------- */
-  .tst{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-  .testimonial{
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-    padding:32px 28px; display:flex; flex-direction:column; gap:18px; transition:.3s var(--ease);
-  }
-  .testimonial:hover{ transform:translateY(-6px) scale(1.02); box-shadow:0 26px 52px rgba(13,13,12,.12); }
-  .stars{ color:var(--accent); font-size:1rem; letter-spacing:2px; }
-  .testimonial q{ font-size:1rem; line-height:1.65; quotes:none; }
-  .testimonial q::before,.testimonial q::after{ content:""; }
-  .t-by{ display:flex; align-items:center; gap:13px; margin-top:auto; padding-top:8px; }
-  .t-by img{ width:44px; height:44px; border-radius:50%; object-fit:cover; }
-  .t-by b{ font-family:"Bricolage Grotesque"; font-size:.96rem; display:block; }
-  .t-by span{ font-size:.8rem; color:var(--ink-soft); }
-
-  /* ---------- CONTACTO ---------- */
-  .cta-box{
-    background:var(--ink); color:#fff; border-radius:32px; padding:70px 50px; text-align:center;
-    position:relative; overflow:hidden;
-  }
-  .cta-box::before{ content:""; position:absolute; width:520px; height:520px; border-radius:50%; background:radial-gradient(circle, rgba(232,85,42,.4), transparent 65%); top:-220px; right:-160px; }
-  .cta-box h2{ font-size:clamp(2rem,4.5vw,3.4rem); position:relative; }
-  .cta-box p{ color:rgba(255,255,255,.7); margin:18px auto 36px; max-width:44ch; position:relative; }
-  .cta-box .btn.primary:hover{ box-shadow:0 16px 40px rgba(232,85,42,.5); }
-
-  .cta-alt{ display:flex; flex-wrap:wrap; justify-content:center; gap:12px 28px; margin-top:30px; position:relative; }
-  .cta-alt a{ font-weight:600; font-size:.96rem; color:rgba(255,255,255,.85); text-decoration:underline; text-underline-offset:5px; text-decoration-color:rgba(255,255,255,.3); }
-  .cta-alt a:hover{ color:#fff; text-decoration-color:currentColor; }
-
-  /* ---------- FOOTER ---------- */
-  .foot-links{ display:flex; flex-wrap:wrap; gap:10px 22px; }
-  footer{ padding:44px 0; border-top:1px solid var(--line); }
-  .foot{ display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; color:var(--ink-soft); font-size:.9rem; }
-  .foot a{ font-weight:600; }
-  .foot a:hover{ color:var(--ink); }
-
-  /* ---------- MODAL ---------- */
-  /* ---------- VIDEO INLINE ---------- */
-  .vid .frame iframe, .vid .frame video{
-    position:absolute; inset:0; width:100%; height:100%; border:0; z-index:6;
-    border-radius:inherit;
-  }
-  .vid .frame video{ background:#000; object-fit:contain; }
-  .frame.is-playing::after{ display:none; }
-  .frame.is-playing .play{ display:none; }
-  .frame.is-playing img{ opacity:0; }
-
-  .vid-close{
-    position:absolute; top:10px; right:10px; z-index:7;
-    width:32px; height:32px; border-radius:50%;
-    background:rgba(0,0,0,.55); color:#fff; border:1px solid rgba(255,255,255,.25);
-    display:none; align-items:center; justify-content:center;
-    cursor:pointer; transition:background .2s ease, transform .2s ease;
-    backdrop-filter:blur(2px);
-  }
-  .vid-close:hover{ background:rgba(0,0,0,.8); transform:scale(1.06); }
-  .frame.is-playing .vid-close{ display:flex; }
-
-  /* ---------- REVEAL ---------- */
-  .reveal{ opacity:0; transform:translateY(26px); transition:.8s var(--ease); }
-  .reveal.in{ opacity:1; transform:none; }
-
-  /* ---------- RESPONSIVE ---------- */
-  @media (max-width:1000px){
-    .clients,.services,.tst{ grid-template-columns:1fr; }
-  }
-  @media (max-width:760px){
-    .nav-links{ display:none; }
-    .burger{ display:block; }
-    .nav-inner{ margin-left:18px; margin-right:18px; }
-    .wrap{ padding:0 18px; }
-    .hero{ padding:56px 0 44px; }
-    section.wrap{ padding-top:38px; padding-bottom:38px; }
-    .cta-box{ padding:50px 26px; }
-    .carousel{ gap:14px; }
-    .carousel.vertical .slide{ width:74%; }
-    .carousel.horizontal .slide{ width:96%; }
-    .carousel.vertical .stage{ min-height:560px; }
-    .carousel.horizontal .stage{ min-height:280px; }
-    .vdot.active{ height:26px; }
-    .nav-arrow{ width:42px; height:42px; }
-    .nav-arrow svg{ width:16px; height:16px; }
-    .nav-arrow.prev{ left:-4px; }
-    .nav-arrow.next{ right:-4px; }
-    .nav-links.show{ display:flex; position:absolute; top:74px; left:18px; right:18px; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:14px; }
-    .nav-links.show a{ width:100%; }
-  }
+@media (max-width:1000px){
+  .grid-v .vid{width:calc((100% - 44px)/3)}
+  .tst{columns:2}
+}
+@media (max-width:860px){
+  .links{display:none;position:absolute;top:70px;left:20px;right:20px;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:12px;box-shadow:0 20px 40px rgba(13,13,12,.14)}
+  .links.show{display:flex}
+  .links a{font-size:16px;padding:12px 16px}
+  .cta{margin-left:auto}
+  .burger{display:block}
+  /* portada: los clips pasan a una fila superpuesta debajo del texto */
+  .hero{display:flex;flex-direction:column;justify-content:center;min-height:0;padding:128px 20px 56px}
+  .hero h1{font-size:clamp(4.2rem,23vw,9rem)}
+  .clips{display:flex;justify-content:center;align-items:center;margin-top:52px;width:100%}
+  .clips .clip{position:relative;inset:auto;width:33%;max-width:210px;aspect-ratio:3/4;flex:none;margin:0 -4%;border-radius:18px}
+  .clips .clip.b,.clips .clip.d{top:22px}
+  .app{width:46px;height:46px;font-size:16px;border-radius:13px}
+  .app.ae{left:0;top:auto;bottom:-34px}
+  .app.pr{right:0;top:66px}
+}
+@media (max-width:480px){
+  .nav{padding:0 12px;top:12px}
+  .nav-in{padding:8px 8px 8px 14px;gap:6px}
+  .brand{font-size:17px;gap:9px}
+  .cta{padding:10px 15px;font-size:13px}
+}
+@media (max-width:345px){.cta{display:none}.burger{margin-left:auto}}
+@media (max-width:640px){
+  .wrap{padding-left:18px;padding-right:18px}
+  section{padding-top:58px;padding-bottom:58px}
+  .head{margin-bottom:34px}
+  /* reels: se deslizan con el dedo */
+  .grid-v{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -18px 56px;padding:4px 18px 16px;scroll-padding:18px;scrollbar-width:none}
+  .grid-v::-webkit-scrollbar{display:none}
+  .grid-v .vid{flex:none;width:72%;scroll-snap-align:start}
+  .grid-h{grid-template-columns:1fr;gap:18px}
+  .serv div{grid-template-columns:1fr;gap:8px;padding:24px 0}
+  .serv div:hover{padding-left:0}
+  .tst{columns:1}
+  .end{border-radius:32px 32px 0 0;padding-top:84px}
+  .foot{margin-top:70px;flex-direction:column;align-items:center}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+  .tape{overflow-x:auto}
+}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i></i><i></i></div>
 
-  <!-- NAV -->
-  <nav class="nav" id="nav">
-    <div class="nav-inner">
-      <a href="#inicio" class="brand"><span class="mk">L</span> Luca Macchia</a>
-      <div class="nav-links" id="navLinks">
-        <a href="#portfolio">Portfolio</a>
-        <a href="#clientes">Clientes</a>
-        <a href="#servicios">Servicios</a>
-        <a href="#testimonios">Testimonios</a>
-      </div>
-      <a class="nav-cta" href="https://wa.me/541153323199?text=Hola%20Luca%2C%20quiero%20hablar%20sobre%20edici%C3%B3n%20de%20video." target="_blank" rel="noopener">Contactar</a>
-      <button class="burger" id="burger" aria-label="Menú"><span></span><span></span><span></span></button>
+<nav class="nav" aria-label="Principal">
+  <div class="nav-in">
+    <a href="#inicio" class="brand"><span aria-hidden="true">L</span>Luca Macchia</a>
+    <div class="links" id="links">
+      <a href="#clientes">Clientes</a><a href="#trabajos">Trabajos</a><a href="#servicios">Servicios</a><a href="#testimonios">Testimonios</a>
     </div>
-  </nav>
+    <a class="cta" href="https://wa.me/541153323199?text=Hola%20Luca%2C%20quiero%20hablar%20sobre%20edici%C3%B3n%20de%20video." target="_blank" rel="noopener">Hablemos</a>
+    <button class="burger" id="burger" aria-label="Menú" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
+  </div>
+</nav>
 
-  <!-- HERO -->
-  <header class="hero wrap" id="inicio">
-    <div class="kicker reveal"><span class="pulse"></span> Editor de video • Reels/Shorts • YouTube</div>
-    <h1 class="reveal">Transformo videos aburridos<br><span class="alt">en piezas cinematográficas</span></h1>
-    <p class="reveal">Transformo tus ideas en experiencias visuales que conectan, inspiran y generan resultados reales.</p>
-    <div class="hero-cta reveal">
-      <a class="btn primary" href="https://wa.me/541153323199?text=Hola%20Luca%2C%20quiero%20hablar%20sobre%20edici%C3%B3n%20de%20video." target="_blank" rel="noopener">
-        Escribime por WhatsApp <span class="arr">↗</span>
-      </a>
-      <a class="btn ghost" href="#portfolio">Ver mi trabajo</a>
+<header class="hero" id="inicio">
+  <div class="hero-c">
+    <div class="kicker">Editor de video y motion graphics</div>
+    <h1 aria-label="Luca Macchia"><span aria-hidden="true"><i style="--n:0">L</i><i style="--n:1">u</i><i style="--n:2">c</i><i style="--n:3">a</i></span><span class="b" aria-hidden="true"><i style="--n:4">M</i><i style="--n:5">a</i><i style="--n:6">c</i><i style="--n:7">c</i><i style="--n:8">h</i><i style="--n:9">i</i><i style="--n:10">a</i></span></h1>
+    <p>Transformo videos aburridos en piezas cinematográficas con <b>Premiere</b> y <b>After Effects</b>.</p>
+    <div class="btns">
+      <a class="btn p" href="#trabajos">Ver trabajos</a>
+      <a class="btn" href="https://wa.me/541153323199?text=Hola%20Luca%2C%20quiero%20hablar%20sobre%20edici%C3%B3n%20de%20video." target="_blank" rel="noopener">Escribime por WhatsApp</a>
     </div>
-  </header>
+    <div class="app ae" aria-hidden="true">Ae</div>
+    <div class="app pr" aria-hidden="true">Pr</div>
+  </div>
+  <div class="clips" aria-hidden="true">
+    <div class="clip a"><video src="assets/assets/hero-pizza.mp4" poster="assets/assets/hero-pizza.jpg" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
+    <div class="clip b"><video src="assets/assets/hero-minimalista.mp4" poster="assets/assets/hero-minimalista.jpg" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
+    <div class="clip c"><video src="assets/assets/hero-carbohidratos.mp4" poster="assets/assets/hero-carbohidratos.jpg" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
+    <div class="clip d"><video src="assets/assets/hero-anuncio.mp4" poster="assets/assets/hero-anuncio.jpg" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
+  </div>
+</header>
 
-  <!-- PORTFOLIO -->
-  <section id="portfolio" class="wrap">
-    <div class="sec-head reveal">
-      <div>
-        <div class="sec-tag">Portfolio</div>
-        <h2>Una selección de mis mejores trabajos</h2>
-      </div>
-      <p>Edito dos formatos: contenido vertical para redes y contenido horizontal para YouTube y videos de venta (VSL).</p>
-    </div>
+<main>
+<section class="clientes" id="clientes">
+  <div class="head wrap rv"><h2>Con quiénes trabajé</h2></div>
+  <div class="tape"><div class="track">
+    <ul><li><img src="assets/assets/dj-cuenca.jpg" alt=""><div><b>dj.cuenca</b><small>125k seguidores</small></div></li><li><img src="assets/assets/adri-kastel.jpg" alt=""><div><b>Adri Kastel</b><small>29k seguidores</small></div></li><li><img src="assets/assets/lalo-trading.jpg" alt=""><div><b>Lalo Trading</b><small>25k seguidores</small></div></li><li><img src="assets/assets/soyfedelucena.jpg" alt=""><div><b>soyfedelucena</b><small>14k seguidores</small></div></li><li><img src="assets/assets/marcoshernangil.jpg" alt=""><div><b>marcoshernangil</b><small>22k seguidores</small></div></li><li><img src="assets/assets/santimia.jpg" alt=""><div><b>santim.ia</b><small>4k seguidores</small></div></li></ul>
+    <ul aria-hidden="true"><li><img src="assets/assets/dj-cuenca.jpg" alt=""><div><b>dj.cuenca</b><small>125k seguidores</small></div></li><li><img src="assets/assets/adri-kastel.jpg" alt=""><div><b>Adri Kastel</b><small>29k seguidores</small></div></li><li><img src="assets/assets/lalo-trading.jpg" alt=""><div><b>Lalo Trading</b><small>25k seguidores</small></div></li><li><img src="assets/assets/soyfedelucena.jpg" alt=""><div><b>soyfedelucena</b><small>14k seguidores</small></div></li><li><img src="assets/assets/marcoshernangil.jpg" alt=""><div><b>marcoshernangil</b><small>22k seguidores</small></div></li><li><img src="assets/assets/santimia.jpg" alt=""><div><b>santim.ia</b><small>4k seguidores</small></div></li></ul>
+    <ul aria-hidden="true"><li><img src="assets/assets/dj-cuenca.jpg" alt=""><div><b>dj.cuenca</b><small>125k seguidores</small></div></li><li><img src="assets/assets/adri-kastel.jpg" alt=""><div><b>Adri Kastel</b><small>29k seguidores</small></div></li><li><img src="assets/assets/lalo-trading.jpg" alt=""><div><b>Lalo Trading</b><small>25k seguidores</small></div></li><li><img src="assets/assets/soyfedelucena.jpg" alt=""><div><b>soyfedelucena</b><small>14k seguidores</small></div></li><li><img src="assets/assets/marcoshernangil.jpg" alt=""><div><b>marcoshernangil</b><small>22k seguidores</small></div></li><li><img src="assets/assets/santimia.jpg" alt=""><div><b>santim.ia</b><small>4k seguidores</small></div></li></ul>
+    <ul aria-hidden="true"><li><img src="assets/assets/dj-cuenca.jpg" alt=""><div><b>dj.cuenca</b><small>125k seguidores</small></div></li><li><img src="assets/assets/adri-kastel.jpg" alt=""><div><b>Adri Kastel</b><small>29k seguidores</small></div></li><li><img src="assets/assets/lalo-trading.jpg" alt=""><div><b>Lalo Trading</b><small>25k seguidores</small></div></li><li><img src="assets/assets/soyfedelucena.jpg" alt=""><div><b>soyfedelucena</b><small>14k seguidores</small></div></li><li><img src="assets/assets/marcoshernangil.jpg" alt=""><div><b>marcoshernangil</b><small>22k seguidores</small></div></li><li><img src="assets/assets/santimia.jpg" alt=""><div><b>santim.ia</b><small>4k seguidores</small></div></li></ul>
+  </div></div>
+</section>
 
-    <!-- ===== DIVISIÓN 1: CONTENIDO VERTICAL ===== -->
-    <div class="pf-block reveal">
-      <div class="pf-block-head">
-        <span class="n">01</span>
-        <h3>Contenido Vertical</h3>
-        <span class="ln"></span>
-      </div>
-      <div class="carousel vertical" data-carousel="cv">
-        <div class="vdots"></div>
-        <button class="nav-arrow prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <button class="nav-arrow next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
-        <div class="stage">
+<section id="trabajos" class="wrap">
+  <div class="head rv"><h2>Trabajos</h2><p>Reels para redes, videos para YouTube y videos de venta (VSL).</p></div>
+  <h3 class="sub rv">Verticales</h3>
+  <div class="grid-v">
+    <article class="vid rv" data-src="assets/assets/carbohidratos.mp4">
+      <div class="frame"><img src="assets/assets/carbohidratos-portada.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: Nutrición: carbohidratos"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>Nutrición: carbohidratos</b><span>Un estudio científico explicado con gráficos animados</span></div>
+    </article>
+    <article class="vid rv" data-src="assets/assets/anuncio.mp4">
+      <div class="frame"><img src="assets/assets/anuncio-portada.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: Anuncio a cámara"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>Anuncio a cámara</b><span>Textos animados y frases clave a pantalla completa</span></div>
+    </article>
+    <article class="vid rv" data-yt="5yKdTp4bdaU">
+      <div class="frame"><img src="https://i.ytimg.com/vi/5yKdTp4bdaU/oar2.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: Reel minimalista a cámara"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>Reel minimalista a cámara</b><span>Cuadro chico, pocos elementos y subtítulos cortos</span></div>
+    </article>
+    <article class="vid rv" data-yt="efqpxJs3FCI">
+      <div class="frame"><img src="https://i.ytimg.com/vi/efqpxJs3FCI/oar2.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: Reel: antes y después"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>Reel: antes y después</b><span>Del video crudo al editado, con zooms y cortes rápidos</span></div>
+    </article>
+    <article class="vid rv" data-yt="2VrK9mnDG7E">
+      <div class="frame"><img src="https://i.ytimg.com/vi/2VrK9mnDG7E/oar2.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: Receta: pizza saludable"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>Receta: pizza saludable</b><span>Paso a paso, planos de detalle y subtítulos</span></div>
+    </article>
+    <article class="vid rv" data-yt="WFucynfbrNw">
+      <div class="frame"><img src="https://i.ytimg.com/vi/WFucynfbrNw/oar2.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: Reflexión a cámara"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>Reflexión a cámara</b><span>Subtítulos cortos que siguen el ritmo de la voz</span></div>
+    </article>
+    <article class="vid rv" data-yt="aUdq-9jcYlY">
+      <div class="frame"><img src="https://i.ytimg.com/vi/aUdq-9jcYlY/oar2.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: Noticia explicada"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>Noticia explicada</b><span>Subtítulos destacados en las palabras importantes</span></div>
+    </article>
+  </div>
+  <h3 class="sub rv">Horizontales</h3>
+  <div class="grid-h">
+    <article class="vid rv" data-yt="d441ZnRGCLY">
+      <div class="frame"><img src="https://i.ytimg.com/vi/d441ZnRGCLY/maxresdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: VSL con gráficos animados"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>VSL con gráficos animados</b><span>Video de venta con motion graphics que acompañan la explicación</span></div>
+    </article>
+    <article class="vid rv" data-yt="VCnEL47SSdc">
+      <div class="frame"><img src="https://i.ytimg.com/vi/VCnEL47SSdc/maxresdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: VSL a cámara"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>VSL a cámara</b><span>Video de venta con subtítulos destacados</span></div>
+    </article>
+    <article class="vid rv" data-yt="2IT4PwT6RCE">
+      <div class="frame"><img src="https://i.ytimg.com/vi/2IT4PwT6RCE/maxresdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: YouTube: programas de edición"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>YouTube: programas de edición</b><span>Video a cámara con gráficos y logos animados</span></div>
+    </article>
+    <article class="vid rv" data-yt="waof2Eke34c">
+      <div class="frame"><img src="https://i.ytimg.com/vi/waof2Eke34c/maxresdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <button class="play" aria-label="Reproducir: YouTube a cámara"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button></div>
+      <div class="cap"><b>YouTube a cámara</b><span>Títulos y listas animadas en pantalla</span></div>
+    </article>
+  </div>
+</section>
 
-            <!-- ===== VIDEO PROPIO: carbohidratos ===== -->
-            <div class="slide">
-              <div class="vid" data-src="assets/assets/carbohidratos.mp4" data-poster="assets/assets/carbohidratos-portada.jpg" data-orient="v" data-title="Nutrición: carbohidratos">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>Nutrición: carbohidratos</b><span>Un estudio científico explicado con gráficos animados</span></div>
-              </div>
-            </div>
+<section id="servicios" class="wrap">
+  <div class="head rv"><h2>Qué hago</h2></div>
+  <div class="serv">
+    <div class="rv"><h3>Reels y Shorts</h3><p>Ritmo, cortes, subtítulos, zooms, memes, SFX y edición enfocada en retención.</p></div>
+    <div class="rv"><h3>YouTube</h3><p>Storytelling, estructura, ritmo, limpieza de audio, motion y capítulos.</p></div>
+    <div class="rv"><h3>Motion graphics</h3><p>Animaciones, títulos, transiciones y gráficos para que el video se sienta pro y dinámico.</p></div>
+  </div>
+</section>
 
-            <!-- ===== VIDEO PROPIO: anuncio ===== -->
-            <div class="slide">
-              <div class="vid" data-src="assets/assets/anuncio.mp4" data-poster="assets/assets/anuncio-portada.jpg" data-orient="v" data-title="Anuncio a cámara">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>Anuncio a cámara</b><span>Textos animados y frases clave a pantalla completa</span></div>
-              </div>
-            </div>
+<section id="testimonios" class="wrap">
+  <div class="head rv"><h2>Lo que dicen los clientes</h2></div>
+  <div class="tst">
+    <figure class="rv"><blockquote>La calidad de edición superó lo que esperaba. Muy profesional a la hora de trabajar y entiende perfectamente las indicaciones.</blockquote><figcaption><img src="assets/assets/dj-cuenca.jpg" alt="" loading="lazy"><div><b>dj.cuenca</b><small>Cliente, Shorts/Reels</small></div></figcaption></figure>
+    <figure class="rv"><blockquote>Entendió perfecto el estilo. Entregó variantes y quedó listo para publicar.</blockquote><figcaption><img src="assets/assets/adri-kastel.jpg" alt="" loading="lazy"><div><b>Adri Kastel</b><small>Cliente, YouTube long-form</small></div></figcaption></figure>
+    <figure class="rv"><blockquote>Rápido, prolijo y con criterio. Se nota la experiencia en ritmo y retención.</blockquote><figcaption><img src="assets/assets/lalo-trading.jpg" alt="" loading="lazy"><div><b>Lalo Trading</b><small>Cliente, YouTube long-form</small></div></figcaption></figure>
+    <figure class="rv"><blockquote>Excelente edición, encajó muy bien con mi perfil y logró que un reel llegue a más de 100k de visitas.</blockquote><figcaption><img src="assets/assets/marcoshernangil.jpg" alt="" loading="lazy"><div><b>marcoshernangil</b><small>Cliente, Reels</small></div></figcaption></figure>
+    <figure class="rv"><blockquote>Muy buena la edición, le dio a mi perfil que se vea más minimalista.</blockquote><figcaption><img src="assets/assets/soyfedelucena.jpg" alt="" loading="lazy"><div><b>soyfedelucena</b><small>Cliente, Reels</small></div></figcaption></figure>
+    <figure class="rv"><blockquote>Muy buen trabajo a la hora de editar el VSL.</blockquote><figcaption><img src="assets/assets/santimia.jpg" alt="" loading="lazy"><div><b>santim.ia</b><small>Cliente, VSL</small></div></figcaption></figure>
+  </div>
+</section>
+</main>
 
-            <!-- ===== VIDEO VERTICAL 1 ===== -->
-            <div class="slide">
-              <div class="vid" data-yt="5yKdTp4bdaU" data-orient="v" data-title="Reel minimalista a cámara">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>Reel minimalista a cámara</b><span>Cuadro chico, pocos elementos y subtítulos cortos</span></div>
-              </div>
-            </div>
+<footer class="end" id="contacto">
+  <h2>¿Tenés un proyecto en mente?</h2>
+  <p>Contame tu idea, duración, estilo y deadline. Te respondo rápido por WhatsApp.</p>
+  <div class="btns">
+    <a class="btn o" href="https://wa.me/541153323199?text=Hola%20Luca%2C%20quiero%20hablar%20sobre%20edici%C3%B3n%20de%20video." target="_blank" rel="noopener">Escribime por WhatsApp</a>
+    <a class="btn" href="https://www.instagram.com/luca.agency_/" target="_blank" rel="noopener">Instagram</a>
+  </div>
+  <a class="mail" href="mailto:lucamacchiaok@gmail.com">lucamacchiaok@gmail.com</a>
+  <div class="foot">
+    <span>© <span id="y">2026</span> Luca Macchia, editor de video</span>
+    <div><a href="https://www.instagram.com/luca.agency_/" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/Lucaeditor_" target="_blank" rel="noopener">Twitter / X</a></div>
+  </div>
+</footer>
 
-            <!-- ===== VIDEO VERTICAL 2 ===== -->
-            <div class="slide">
-              <div class="vid" data-yt="efqpxJs3FCI" data-orient="v" data-title="Reel: antes y después">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>Reel: antes y después</b><span>Del video crudo al editado, con zooms y cortes rápidos</span></div>
-              </div>
-            </div>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
 
-            <!-- ===== VIDEO VERTICAL 3 ===== -->
-            <div class="slide">
-              <div class="vid" data-yt="2VrK9mnDG7E" data-orient="v" data-title="Receta: pizza saludable">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>Receta: pizza saludable</b><span>Paso a paso, planos de detalle y subtítulos</span></div>
-              </div>
-            </div>
+// menú del celular
+const links = document.getElementById('links'), burger = document.getElementById('burger');
+const menu = on => { links.classList.toggle('show', on); burger.setAttribute('aria-expanded', on); };
+burger.addEventListener('click', () => menu(!links.classList.contains('show')));
+links.addEventListener('click', () => menu(false));
 
-            <!-- ===== VIDEO VERTICAL 4 ===== -->
-            <div class="slide">
-              <div class="vid" data-yt="WFucynfbrNw" data-orient="v" data-title="Reflexión a cámara">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>Reflexión a cámara</b><span>Subtítulos cortos que siguen el ritmo de la voz</span></div>
-              </div>
-            </div>
+// aparición al bajar
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold:.08 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
 
-            <!-- ===== VIDEO VERTICAL 5 ===== -->
-            <div class="slide">
-              <div class="vid" data-yt="aUdq-9jcYlY" data-orient="v" data-title="Noticia explicada">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>Noticia explicada</b><span>Subtítulos destacados en las palabras importantes</span></div>
-              </div>
-            </div>
+// clips de la portada: solo corren cuando se ven, y nunca si la persona pidió menos movimiento
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heroIO = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting && !calm) e.target.play().catch(() => {}); else e.target.pause();
+}));
+document.querySelectorAll('.clip video').forEach(v => { v.muted = true; heroIO.observe(v); });
 
-        </div>
-      </div>
-    </div>
+// portada que falle: usar la estándar de YouTube
+document.querySelectorAll('.vid img').forEach(img => {
+  const id = img.closest('.vid').dataset.yt;
+  const alt = () => { if (id && !img.dataset.alt){ img.dataset.alt = 1; img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; } };
+  if (img.complete && !img.naturalWidth && img.currentSrc) alt();
+  img.addEventListener('error', alt);
+});
 
-    <!-- ===== DIVISIÓN 2: CONTENIDO HORIZONTAL ===== -->
-    <div class="pf-block reveal">
-      <div class="pf-block-head">
-        <span class="n">02</span>
-        <h3>Contenido Horizontal</h3>
-        <span class="ln"></span>
-      </div>
-      <div class="carousel horizontal" data-carousel="ch">
-        <div class="vdots"></div>
-        <button class="nav-arrow prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <button class="nav-arrow next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
-        <div class="stage">
-
-            <!-- ===== VIDEO HORIZONTAL 1 ===== -->
-            <div class="slide">
-              <div class="vid" data-yt="d441ZnRGCLY" data-orient="h" data-title="VSL con gráficos animados">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>VSL con gráficos animados</b><span>Video de venta con motion graphics que acompañan la explicación</span></div>
-              </div>
-            </div>
-
-            <!-- ===== VIDEO HORIZONTAL 2 ===== -->
-            <div class="slide">
-              <div class="vid" data-yt="VCnEL47SSdc" data-orient="h" data-title="VSL a cámara">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>VSL a cámara</b><span>Video de venta con subtítulos destacados</span></div>
-              </div>
-            </div>
-
-            <!-- ===== VIDEO HORIZONTAL 3 ===== -->
-            <div class="slide">
-              <div class="vid" data-yt="2IT4PwT6RCE" data-orient="h" data-title="YouTube: programas de edición">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>YouTube: programas de edición</b><span>Video a cámara con gráficos y logos animados</span></div>
-              </div>
-            </div>
-
-            <!-- ===== VIDEO HORIZONTAL 4 ===== -->
-            <div class="slide">
-              <div class="vid" data-yt="waof2Eke34c" data-orient="h" data-title="YouTube a cámara">
-                <div class="frame">
-                  <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-                </div>
-                <div class="cap"><b>YouTube a cámara</b><span>Títulos y listas animadas en pantalla</span></div>
-              </div>
-            </div>
-
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CLIENTES -->
-  <section id="clientes" class="wrap">
-    <div class="sec-head reveal">
-      <div>
-        <div class="sec-tag">Clientes</div>
-        <h2>He trabajado con</h2>
-      </div>
-      <p>Creadores y marcas que confían en mi edición para crecer.</p>
-    </div>
-    <div class="clients">
-      <div class="client reveal">
-        <img src="assets/assets/dj-cuenca.jpg" alt="dj.cuenca">
-        <div class="meta"><b>dj.cuenca</b><span>125k seguidores</span></div>
-        <span class="badge">✓ Activo</span>
-      </div>
-      <div class="client reveal">
-        <img src="assets/assets/adri-kastel.jpg" alt="Adri Kastel">
-        <div class="meta"><b>Adri Kastel</b><span>29k seguidores</span></div>
-        <span class="badge">✓ Activo</span>
-      </div>
-      <div class="client reveal">
-        <img src="assets/assets/lalo-trading.jpg" alt="Lalo Trading">
-        <div class="meta"><b>Lalo Trading</b><span>25k seguidores</span></div>
-        <span class="badge">✓ Activo</span>
-      </div>
-      <div class="client reveal">
-        <img src="assets/assets/soyfedelucena.jpg" alt="soyfedelucena">
-        <div class="meta"><b>soyfedelucena</b><span>14k seguidores</span></div>
-        <span class="badge">✓ Activo</span>
-      </div>
-      <div class="client reveal">
-        <img src="assets/assets/marcoshernangil.jpg" alt="marcoshernangil">
-        <div class="meta"><b>marcoshernangil</b><span>22k seguidores</span></div>
-        <span class="badge">✓ Activo</span>
-      </div>
-      <div class="client reveal">
-        <img src="assets/assets/santimia.jpg" alt="santim.ia">
-        <div class="meta"><b>santim.ia</b><span>4k seguidores</span></div>
-        <span class="badge">✓ Activo</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- SERVICIOS -->
-  <section id="servicios" class="wrap">
-    <div class="sec-head reveal">
-      <div>
-        <div class="sec-tag">Servicios</div>
-        <h2>Qué hago</h2>
-      </div>
-      <p>Edición enfocada en retención, ritmo y narrativa.</p>
-    </div>
-    <div class="services">
-      <div class="service reveal">
-        <div class="ic"><img src="assets/assets/15874.png" alt=""></div>
-        <h3>Reels / Shorts</h3>
-        <p>Ritmo, cortes, subtítulos, zooms, memes, SFX y edición enfocada en retención.</p>
-      </div>
-      <div class="service reveal">
-        <div class="ic"><img src="assets/assets/4324682.png" alt=""></div>
-        <h3>YouTube long-form</h3>
-        <p>Storytelling, estructura, ritmo, limpieza de audio, motion y capítulos.</p>
-      </div>
-      <div class="service reveal">
-        <div class="ic"><img src="assets/assets/1533971.png" alt=""></div>
-        <h3>Motion Graphics</h3>
-        <p>Animaciones, títulos, transiciones y gráficos para que el video se sienta pro y dinámico.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- TESTIMONIOS -->
-  <section id="testimonios" class="wrap">
-    <div class="sec-head reveal">
-      <div>
-        <div class="sec-tag">Testimonios</div>
-        <h2>Lo que dicen los clientes</h2>
-      </div>
-      <p>Resultados reales, proyectos verificados.</p>
-    </div>
-    <div class="tst">
-      <div class="testimonial reveal">
-        <div class="stars">★★★★★</div>
-        <q>La calidad de edición superó lo que esperaba. Muy profesional a la hora de trabajar y entiende perfectamente las indicaciones.</q>
-        <div class="t-by">
-          <img src="assets/assets/dj-cuenca.jpg" alt="dj.cuenca">
-          <div><b>dj.cuenca</b><span>Cliente • Shorts/Reels</span></div>
-        </div>
-      </div>
-      <div class="testimonial reveal">
-        <div class="stars">★★★★★</div>
-        <q>Entendió perfecto el estilo. Entregó variantes y quedó listo para publicar.</q>
-        <div class="t-by">
-          <img src="assets/assets/adri-kastel.jpg" alt="Adri Kastel">
-          <div><b>Adri Kastel</b><span>Cliente • YouTube long-form</span></div>
-        </div>
-      </div>
-      <div class="testimonial reveal">
-        <div class="stars">★★★★★</div>
-        <q>Rápido, prolijo y con criterio. Se nota la experiencia en ritmo y retención.</q>
-        <div class="t-by">
-          <img src="assets/assets/lalo-trading.jpg" alt="Lalo Trading">
-          <div><b>Lalo Trading</b><span>Cliente • YouTube long-form</span></div>
-        </div>
-      </div>
-      <div class="testimonial reveal">
-        <div class="stars">★★★★★</div>
-        <q>Excelente edición, encajó muy bien con mi perfil y logró que un reel llegue a más de 100k de visitas.</q>
-        <div class="t-by">
-          <img src="assets/assets/marcoshernangil.jpg" alt="marcoshernangil">
-          <div><b>marcoshernangil</b><span>Cliente • Reels</span></div>
-        </div>
-      </div>
-      <div class="testimonial reveal">
-        <div class="stars">★★★★★</div>
-        <q>Muy buena la edición, le dio a mi perfil que se vea más minimalista.</q>
-        <div class="t-by">
-          <img src="assets/assets/soyfedelucena.jpg" alt="soyfedelucena">
-          <div><b>soyfedelucena</b><span>Cliente • Reels</span></div>
-        </div>
-      </div>
-      <div class="testimonial reveal">
-        <div class="stars">★★★★★</div>
-        <q>Muy buen trabajo a la hora de editar el VSL.</q>
-        <div class="t-by">
-          <img src="assets/assets/santimia.jpg" alt="santim.ia">
-          <div><b>santim.ia</b><span>Cliente • VSL</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACTO -->
-  <section id="contacto" class="wrap">
-    <div class="cta-box reveal">
-      <h2>¿Tenés un proyecto en mente?</h2>
-      <p>Contame tu idea, duración, estilo y deadline. Te respondo rápido por WhatsApp.</p>
-      <a class="btn primary" href="https://wa.me/541153323199?text=Hola%20Luca%2C%20quiero%20hablar%20sobre%20edici%C3%B3n%20de%20video." target="_blank" rel="noopener">
-        Escribime por WhatsApp <span class="arr">↗</span>
-      </a>
-      <div class="cta-alt">
-        <a href="https://www.instagram.com/luca.agency_/" target="_blank" rel="noopener">Instagram: @luca.agency_</a>
-        <a href="mailto:lucamacchiaok@gmail.com">lucamacchiaok@gmail.com</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <div class="wrap foot">
-      <span>© <span id="y"></span> Luca Macchia — Editor de video</span>
-      <div class="foot-links">
-        <a href="https://www.instagram.com/luca.agency_/" target="_blank" rel="noopener">Instagram ↗</a>
-        <a href="https://x.com/Lucaeditor_" target="_blank" rel="noopener">Twitter / X ↗</a>
-        <a href="mailto:lucamacchiaok@gmail.com">Mail</a>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-  // año
-  document.getElementById('y').textContent = new Date().getFullYear();
-
-  // nav scroll
-  const nav = document.getElementById('nav');
-  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 30));
-
-  // menú móvil
-  document.getElementById('burger').addEventListener('click', () => {
-    document.getElementById('navLinks').classList.toggle('show');
-  });
-  document.querySelectorAll('#navLinks a').forEach(a =>
-    a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('show')));
-
-  // reveal on scroll
-  const io = new IntersectionObserver((es) => {
-    es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold:.12 });
-  document.querySelectorAll('.reveal').forEach((el,i) => {
-    el.style.transitionDelay = (i % 4 * 0.07) + 's';
-    io.observe(el);
-  });
-
-  // ---------- VIDEOS: thumbnail HD + reproducción INLINE ----------
-  const videoStoppers = []; // guarda una función "stop" por cada tarjeta de video
-
-  document.querySelectorAll('.vid').forEach(card => {
-    const id = (card.getAttribute('data-yt') || '').trim();
-    const src = card.getAttribute('data-src'); // video propio (mp4)
-    const frame = card.querySelector('.frame');
-    const ph = card.querySelector('.ph');
-    if (!id && !src) return;
-
-    // thumbnail de alta calidad con fallback automático si viene en negro/vacío
-    const img = document.createElement('img');
-    img.alt = card.getAttribute('data-title') || 'Video';
-    img.loading = 'lazy';
-    img.referrerPolicy = 'no-referrer';
-    let tried = 0;
-    const sources = src ? [card.getAttribute('data-poster')] : [
-      'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg',
-      'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg',
-      'https://i.ytimg.com/vi/' + id + '/sddefault.jpg'
-    ];
-    img.src = sources[0];
-    img.onerror = () => { tried++; if (tried < sources.length) img.src = sources[tried]; };
-    frame.insertBefore(img, frame.firstChild);
-    if (ph) ph.remove();
-
-    // botón para cerrar el video manualmente
-    const closeBtn = document.createElement('button');
-    closeBtn.className = 'vid-close';
-    closeBtn.setAttribute('aria-label', 'Cerrar video');
-    closeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16"><line x1="4" y1="4" x2="20" y2="20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="20" y1="4" x2="4" y2="20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-    frame.appendChild(closeBtn);
-
-    let playing = false;
-
-    function stopVideo(){
-      if (!playing) return;
-      playing = false;
-      frame.classList.remove('is-playing');
-      const ifr = frame.querySelector('iframe, video');
-      if (ifr && ifr.pause) ifr.pause();
-      if (ifr) ifr.remove(); // remover el iframe corta la reproducción por completo
+// reproducción dentro de la tarjeta, de a un video por vez
+let stop = null;
+document.querySelectorAll('.vid').forEach(card => {
+  const frame = card.querySelector('.frame'), title = card.querySelector('b').textContent;
+  card.querySelector('.play').addEventListener('click', () => {
+    if (stop) stop();
+    let m;
+    if (card.dataset.src){
+      m = document.createElement('video');
+      m.src = card.dataset.src; m.controls = true; m.playsInline = true;
+    } else {
+      m = document.createElement('iframe');
+      m.src = 'https://www.youtube.com/embed/' + card.dataset.yt + '?autoplay=1&rel=0&playsinline=1';
+      m.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      m.allowFullscreen = true;
     }
-    videoStoppers.push(stopVideo);
-
-    function playVideo(){
-      if (playing) return;
-      // corta cualquier otro video que esté sonando antes de arrancar este
-      videoStoppers.forEach(stop => stop());
-      playing = true;
-      frame.classList.add('is-playing');
-      if (src){
-        const v = document.createElement('video');
-        v.src = src;
-        v.poster = card.getAttribute('data-poster');
-        v.controls = true;
-        v.playsInline = true;
-        frame.insertBefore(v, closeBtn);
-        v.play().catch(() => {}); // si el navegador lo frena, quedan los controles
-        return;
-      }
-      const ifr = document.createElement('iframe');
-      ifr.src = 'https://www.youtube.com/embed/' + id +
-        '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-      ifr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      ifr.allowFullscreen = true;
-      ifr.loading = 'eager';
-      frame.insertBefore(ifr, closeBtn);
-    }
-
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('.vid-close')){ stopVideo(); return; }
-      const slide = card.closest('.slide');
-      if (slide && !slide.classList.contains('is-active')) return; // solo el del frente
-      playVideo();
-    });
-
-    // exponer stop para que el carrusel pueda cortarlo al cambiar de slide
-    card._stopVideo = stopVideo;
+    m.title = title;
+    const x = document.createElement('button');
+    x.className = 'close'; x.textContent = '×'; x.setAttribute('aria-label', 'Cerrar video');
+    stop = () => { if (m.pause) m.pause(); m.remove(); x.remove(); stop = null; };
+    x.addEventListener('click', () => { stop(); card.querySelector('.play').focus({preventScroll:true}); });
+    frame.append(m, x);
+    if (m.play) m.play().catch(() => {});
   });
-
-  // si el usuario cambia de pestaña, pausamos todo (no queda sonando de fondo)
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) videoStoppers.forEach(stop => stop());
-  });
-
-  // ---------- CARRUSEL COVERFLOW DIRECCIONAL ----------
-  document.querySelectorAll('.carousel').forEach(car => {
-    const slides = Array.from(car.querySelectorAll('.slide'));
-    const prev = car.querySelector('.nav-arrow.prev');
-    const next = car.querySelector('.nav-arrow.next');
-    const vdots = car.querySelector('.vdots');
-    let i = 0, busy = false;
-    const total = slides.length;
-
-    slides.forEach((_, idx) => {
-      const d = document.createElement('button');
-      d.className = 'vdot' + (idx === 0 ? ' active' : '');
-      d.setAttribute('aria-label', 'Ir al video ' + (idx + 1));
-      d.addEventListener('click', () => jump(idx));
-      vdots.appendChild(d);
-    });
-
-    function updateDots(){
-      vdots.querySelectorAll('.vdot').forEach((d, idx) => d.classList.toggle('active', idx === i));
-    }
-
-    // alto del escenario según la tarjeta más alta, para que no se corte el texto
-    const stage = car.querySelector('.stage');
-    const fitStage = () => {
-      stage.style.minHeight = Math.max(...slides.map(s => s.offsetHeight)) + 24 + 'px';
-    };
-    fitStage();
-    addEventListener('resize', fitStage);
-    if (document.fonts) document.fonts.ready.then(fitStage);
-
-    // estado inicial
-    slides[0].classList.add('is-active');
-    updateDots();
-
-    function go(dir){            // dir = 1 (next) | -1 (prev)
-      if (busy || total < 2) return;
-      busy = true;
-      const oldI = i;
-      i = (i + dir + total) % total;
-      const cur = slides[oldI];
-      const nxt = slides[i];
-
-      // corta el video del slide que sale para que no siga sonando de fondo
-      const curVid = cur.querySelector('.vid');
-      if (curVid && curVid._stopVideo) curVid._stopVideo();
-
-      // el que sale: se va al lado opuesto a donde entra el nuevo
-      cur.classList.remove('is-active');
-      if (dir === 1){ cur.classList.add('is-left'); }   // next: sale por la izquierda
-      else { cur.classList.remove('is-left'); }          // prev: sale por la derecha (default)
-
-      // el que entra: lo parqueamos del lado correcto ANTES de activarlo
-      if (dir === 1){ nxt.classList.remove('is-left'); } // next: entra desde la derecha (default)
-      else { nxt.classList.add('is-left'); }             // prev: entra desde la izquierda
-
-      // forzar reflow para que el navegador registre la posición de salida
-      void nxt.offsetWidth;
-
-      requestAnimationFrame(() => {
-        nxt.classList.remove('is-left');
-        nxt.classList.add('is-active');
-        updateDots();
-      });
-
-      setTimeout(() => { busy = false; }, 720);
-    }
-
-    function jump(target){
-      if (target === i) return;
-      go(target > i ? 1 : -1);
-      // si está lejos, completar el salto exacto
-      if (Math.abs(target - i) >= 1 && target !== i){
-        clearTimeout(jump._t);
-        jump._t = setTimeout(function step(){
-          if (i === target){ return; }
-          go(target > i ? 1 : -1);
-          jump._t = setTimeout(step, 360);
-        }, 360);
-      }
-    }
-
-    prev.addEventListener('click', () => go(-1));
-    next.addEventListener('click', () => go(1));
-
-    let sx = 0;
-    car.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
-    car.addEventListener('touchend', e => {
-      const dx = e.changedTouches[0].clientX - sx;
-      if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
-    }, {passive:true});
-  });
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && stop) stop(); });
 </script>
 </body>
 </html>
